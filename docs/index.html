@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Murmur for Mac</title>
-<meta name="description" content="Murmur is a free voice dictation app for Mac. Hold a key, talk, and clean text appears in any app. Runs on your Mac.">
+<title>Murmur for Mac and Windows</title>
+<meta name="description" content="Murmur is a free voice dictation app for Mac and Windows. Hold a key, talk, and clean text appears in any app. Runs on your computer.">
 <link rel="icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,15 +144,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Talk to any app on your Mac, and Murmur types it</h1>
+        <h1>Talk to any app on your computer, and Murmur types it</h1>
         <p class="lead">Hold a key, say what you mean, let go. Murmur turns your voice into clean text and pastes it where your cursor is, in Mail, Slack, Notes, your code editor or anywhere else.</p>
       </div>
       <div class="cta">
         <div class="row">
           <a class="btn light js-download" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
-          <a class="btn ghost" href="#install">Install guide</a>
+          <a class="btn ghost js-download-win" href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Windows</a>
         </div>
-        <p class="req">Free. macOS 26 or later, Apple silicon.</p>
+        <p class="req">Free. Mac: macOS 26 or later, Apple silicon. Windows: 10 or 11, 64-bit. <a href="#install" style="color:inherit">Install guide</a></p>
       </div>
     </div>
     <div class="stage">
@@ -244,9 +244,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <div class="wrap">
     <h2>Install Murmur</h2>
     <p class="lead" style="margin:14px 0 32px">It takes about two minutes. Murmur is downloaded from GitHub, not the App Store, because App Store apps aren't allowed to type into other apps.</p>
+    <h3 style="margin-bottom:18px">On a Mac</h3>
     <div class="grid">
       <aside>
-        <a class="btn dark js-download" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download from GitHub</a>
+        <a class="btn dark js-download" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
         <div class="note"><strong>You'll need</strong><br>A Mac with Apple silicon (M1 or later) running macOS 26 or later. Apple Intelligence is optional and improves cleanup.</div>
         <div class="note"><strong>Why does macOS ask before opening it?</strong><br>Murmur is a free app from an independent developer. Until it's notarized by Apple, macOS asks you to confirm the first time you open it. Step 3 shows how.</div>
       </aside>
@@ -260,13 +261,29 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <li><h3>Try it</h3><p>Click into any text box, hold <span class="kbd">⌥ Space</span>, say a sentence and let go.</p></li>
       </ol>
     </div>
+
+    <h3 id="windows" style="margin:56px 0 18px;scroll-margin-top:96px">On Windows</h3>
+    <div class="grid">
+      <aside>
+        <a class="btn dark js-download-win" href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Windows</a>
+        <div class="note"><strong>You'll need</strong><br>Windows 10 or 11, 64-bit. About 200 MB of disk space for the speech model.</div>
+        <div class="note"><strong>What's different from the Mac</strong><br>The Windows version is new and kept small: dictation, the pill and cleanup by built-in rules. It has no history window yet, and settings are in a text file you open from the tray icon.</div>
+      </aside>
+      <ol class="howto">
+        <li><h3>Download and unzip</h3><p>Download <span class="path">Murmur-Windows.zip</span>, right-click it and choose <strong>Extract All</strong>. Put the folder anywhere you like, for example in Documents.</p></li>
+        <li><h3>Open it the first time</h3><p>Double-click <span class="path">murmur.exe</span>. If Windows says it protected your PC, click <strong>More info</strong>, then <strong>Run anyway</strong>. Murmur isn't code-signed yet, so you only do this once.</p></li>
+        <li><h3>Let it get the speech model</h3><p>The first time, Murmur downloads Whisper's speech model, about 190 MB. A small bar at the bottom of the screen shows the progress.</p></li>
+        <li><h3>Try it</h3><p>Click into any text box, hold <span class="kbd">Ctrl Shift Space</span>, say a sentence and let go. If nothing is heard, check Settings → Privacy &amp; security → Microphone and turn on <strong>Let desktop apps access your microphone</strong>.</p></li>
+        <li><h3>Start it with Windows (optional)</h3><p>Press <span class="kbd">Win R</span>, type <span class="path">shell:startup</span> and put a shortcut to murmur.exe in the folder that opens.</p></li>
+      </ol>
+    </div>
   </div>
 </section>
 
 <section class="band" id="shortcuts">
   <div class="wrap">
     <h2>Shortcuts</h2>
-    <p class="lead" style="margin-top:14px">⌥ Space is the default. Change it in Settings → General.</p>
+    <p class="lead" style="margin-top:14px">⌥ Space is the default on a Mac. Change it in Settings → General. On Windows it's <span class="kbd">Ctrl Shift Space</span>, and it works the same way.</p>
     <div class="table">
       <table>
         <thead><tr><th>Do this</th><th>What happens</th></tr></thead>
@@ -284,11 +301,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <section class="band privacy" id="privacy">
   <div class="wrap">
-    <h2>Your voice stays on your Mac</h2>
+    <h2>Your voice stays on your computer</h2>
     <p class="lead" style="margin-top:14px">Murmur has no account, no server and no tracking.</p>
     <div class="facts">
-      <div class="fact"><h3>Transcribed locally</h3><p>Whisper and Apple Speech run on your Mac. Audio is never uploaded and isn't saved after it's transcribed.</p></div>
-      <div class="fact"><h3>Cleaned up locally</h3><p>Cleanup uses Apple Intelligence's on-device model, or simple built-in rules.</p></div>
+      <div class="fact"><h3>Transcribed locally</h3><p>Whisper runs on your computer, and on a Mac so can Apple Speech. Audio is never uploaded and isn't saved after it's transcribed.</p></div>
+      <div class="fact"><h3>Cleaned up locally</h3><p>Cleanup uses built-in rules, plus Apple Intelligence's on-device model on a Mac.</p></div>
       <div class="fact"><h3>History you control</h3><p>Dictations are stored only on your Mac. Choose how long to keep them, export them or delete them all in Settings → Data.</p></div>
       <div class="fact"><h3>Online once, for setup</h3><p>The internet is only used to download Whisper and its model the first time.</p></div>
     </div>
@@ -304,7 +321,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <details><summary>Which languages can I speak?</summary><p>Whisper understands about 100 languages. Pick yours in Settings → General → Language, or let Murmur detect it.</p></details>
       <details><summary>Which Whisper model should I pick?</summary><p>Small is the best balance on Apple silicon: about a second for a sentence. Tiny and Base are faster but miss more words. Turbo is the most accurate and slower on long dictations.</p></details>
       <details><summary>Will my shortcut break other apps?</summary><p>No. When you choose a shortcut, Murmur checks your Mac's keyboard shortcuts, common app shortcuts, other apps' global shortcuts and the menus of your open apps, and won't save one that's taken.</p></details>
-      <details><summary>How do I uninstall it?</summary><p>Quit Murmur from the menu bar and drag it from Applications to the Trash. To remove your history and Whisper too, delete the folder <span class="path">~/Library/Application Support/Murmur</span>.</p></details>
+      <details><summary>How do I use it on Windows?</summary><p>Download <span class="path">Murmur-Windows.zip</span>, unzip it and run murmur.exe. Hold <span class="kbd">Ctrl Shift Space</span> to talk. Right-click the coral icon near the clock to turn cleanup on or off, move the pill, change settings or quit. <a href="#windows">Full steps</a>.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>Quit Murmur from the menu bar and drag it from Applications to the Trash. To remove your history and Whisper too, delete the folder <span class="path">~/Library/Application Support/Murmur</span>. On Windows, quit Murmur from its tray icon, delete its folder, then delete <span class="path">%APPDATA%\Murmur</span> and <span class="path">%LOCALAPPDATA%\Murmur</span>.</p></details>
     </div>
   </div>
 </section>
@@ -318,7 +336,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <footer>
   <div class="wrap">
-    <span>Murmur for Mac. Free and open source (MIT).</span>
+    <span>Murmur for Mac and Windows. Free and open source (MIT).</span>
     <span><a class="js-repo" href="#install">GitHub</a> · <a class="js-issues" href="#faq">Report a problem</a></span>
   </div>
 </footer>
@@ -329,6 +347,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   const REPO = "https://github.com/Naymen21/murmur";
   if (REPO) {
     for (const a of document.querySelectorAll(".js-download")) a.href = REPO + "/releases/latest";
+    for (const a of document.querySelectorAll(".js-download-win")) a.href = REPO + "/releases/latest/download/Murmur-Windows.zip";
     for (const a of document.querySelectorAll(".js-repo")) a.href = REPO;
     for (const a of document.querySelectorAll(".js-issues")) a.href = REPO + "/issues";
   }
