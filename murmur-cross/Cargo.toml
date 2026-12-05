@@ -1,6 +1,6 @@
 [package]
 name = "murmur"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Local voice dictation for Windows and Linux: hold a key, talk, and the text is pasted where you're typing."
 license = "MIT"
