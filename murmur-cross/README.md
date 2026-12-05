@@ -63,7 +63,7 @@ cargo build --release
 ./target/release/murmur
 ```
 
-If the build fails in `whisper-rs-sys` with "attempt to compute … which would overflow", bindgen picked an LLVM without its built-in headers. Run `export BINDGEN_EXTRA_CLANG_ARGS="-I$(clang -print-resource-dir)/include"` and build again.
+If the build fails in `whisper-rs-sys` with "attempt to compute … which would overflow", your libclang is newer than the bindings generator expects. Run `export WHISPER_DONT_GENERATE_BINDINGS=1` to use the bindings that ship with `whisper-rs-sys` (made for Linux x86-64), then build again.
 
 **Tests and quick checks** (no microphone or window needed):
 

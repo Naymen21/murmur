@@ -29,8 +29,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake clang libclang-dev libasound2-dev libxdo-dev libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libwayland-dev
-          # The runner has several LLVM versions; make bindgen use clang's own built-in headers.
-          echo "BINDGEN_EXTRA_CLANG_ARGS=-I$(clang -print-resource-dir)/include" >> "$GITHUB_ENV"
+          # bindgen with the runner's newest libclang produces empty structs; whisper-rs-sys's
+          # bundled bindings are made for Linux x86-64, so use those.
+          echo "WHISPER_DONT_GENERATE_BINDINGS=1" >> "$GITHUB_ENV"
       - name: Point bindgen at LLVM
         if: runner.os == 'Windows'
         shell: bash
