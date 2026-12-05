@@ -32,10 +32,19 @@ enum Snapshot {
             (AnyView(SettingsSheet(store: { store.doubleTapKey = .rightOption; return store }(), actions: actions, page: .constant(.general), close: {})), "settings-general", sheet),
             (AnyView(PillView(model: { let m = HUDModel(); m.phase = .listening; m.levels = (0..<18).map { _ in Float.random(in: 0.1...0.9) }; return m }()).padding(20).background(Color.gray)), "pill", CGSize(width: 460, height: 110)),
         ]
-        for (p, hover) in [(PillPosition.bottom, false), (.bottom, true), (.bottomLeft, true), (.topRight, true), (.left, true)] {
-            let m = HUDModel(); m.position = p; m.hovering = hover; m.doubleTapTitle = "right ⌥"
-            shots.append((AnyView(PillView(model: m).background(Color(white: 0.55))), "pill-\(p.rawValue)\(hover ? "-hover" : "")", CGSize(width: 460, height: 110)))
+        // The pill in each spot and state, and the drag guides.
+        let pills: [(PillPosition, HUDPhase, Bool, String)] = [
+            (.bottom, .idle, false, "bottom-idle"), (.bottomLeft, .idle, true, "bottomLeft-hover"),
+            (.left, .idle, true, "left-hover"), (.left, .listening, false, "left-listening"),
+            (.right, .transcribing, false, "right-thinking"), (.right, .done("Pasted"), false, "right-done"),
+        ]
+        for (p, phase, hover, name) in pills {
+            let m = HUDModel(); m.position = p; m.phase = phase; m.hovering = hover; m.doubleTapTitle = "right ⌥"
+            m.levels = (0..<18).map { _ in Float.random(in: 0.1...0.9) }
+            shots.append((AnyView(PillView(model: m).background(Color(white: 0.55))), "pill-\(name)", p.panelSize))
         }
+        let g = GuideModel(); g.screen = NSRect(x: 0, y: 0, width: 1200, height: 750); g.target = .left
+        shots.append((AnyView(GuideView(model: g).background(Color(white: 0.45))), "guides", CGSize(width: 1200, height: 750)))
         let scale: CGFloat = 3
         for (root, name, size) in shots {
             let view = NSHostingView(rootView: root.frame(width: size.width, height: size.height))

@@ -92,8 +92,13 @@ if CommandLine.arguments.count >= 2, CommandLine.arguments[1] == "--test-pill" {
                     let all = PillPosition.allCases
                     let i = (t - 220) / 2
                     if (t - 220) % 2 == 0 { hud.position = all[i % all.count]; hud.model.hovering = false } else { hud.model.hovering = true }
-                case 240: hud.position = .bottom; hud.model.hovering = false
-                case 250: timer.invalidate(); print("pill ok"); exit(0)
+                case 236: hud.position = .left; hud.show(.listening)
+                case 237..<244: hud.model.push(level: Float.random(in: 0...1))
+                case 244: hud.show(.transcribing)
+                case 246: hud.position = .right; hud.show(.done("Pasted"))
+                case 248: hud.show(.error("Something went wrong, shown sideways"))
+                case 240 + 9: hud.position = .bottom; hud.hide(); hud.model.hovering = false
+                case 260: timer.invalidate(); print("pill ok"); exit(0)
                 default: break
                 }
             }
