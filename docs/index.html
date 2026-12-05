@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur for Mac</title>
+<meta name="description" content="Murmur is a free voice dictation app for Mac. Hold a key, talk, and clean text appears in any app. Runs on your Mac.">
+<link rel="icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE product site for a small, friendly Mac utility; warm and direct
+   IDEA the app's own paper-and-coral window and its dark dictation pill, shown working
+   PICTURE the real Murmur window on a coral field, the live pill floating under it
+   COLOUR paper #F6F3EE and white grounds, ink #1F1B16, coral #F0603C (the app icon), dark pill #141210
+   TYPE Inter Tight 700 for titles, Inter for text, like the app's system type
+   LAYOUT nav; coral band with title across the top and the window beneath; then steps, features, install, shortcuts, privacy, FAQ, footer */
+:root{color-scheme:light;--paper:#F6F3EE;--white:#fff;--ink:#1F1B16;--soft:#5E564C;--line:#E7E1D8;--coral:#F0603C;--coralDeep:#C8431F;--coralSoft:#FDE6DE;--pill:#141210;--green:#2F7A4B}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Inter Tight",Inter,-apple-system,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,44px)}
+h3{font-size:21px;line-height:1.2}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding-block:clamp(48px,7vw,96px)}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.7);color:#fff}
+.btn svg{width:18px;height:18px}
+.kbd{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;background:#fff;font:600 14px/1.6 Inter,sans-serif;white-space:nowrap;color:var(--ink)}
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--white) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;text-decoration:none;margin-right:auto}
+.brand img{width:32px;height:32px}
+.links{display:flex;gap:22px;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--soft);font-weight:500;font-size:15px}
+.links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+/* hero */
+.hero{background:var(--coral);color:#fff;padding-top:clamp(48px,6vw,84px);overflow:hidden}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(40px,5.4vw,66px)}
+.hero .lead{color:#fff;opacity:.95;margin-top:18px}
+.hero .cta{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.hero .cta .row{display:flex;gap:12px;flex-wrap:wrap}
+.hero .req{font-size:14px;opacity:.9}
+.stage{position:relative;margin-top:clamp(36px,5vw,60px);padding-bottom:clamp(70px,8vw,110px)}
+.window{border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 30px 60px -20px rgba(80,20,0,.45),0 0 0 1px rgba(0,0,0,.08)}
+.window .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+.window .bar i{width:11px;height:11px;border-radius:50%;background:#E5DED3}
+.window img{aspect-ratio:16/9.6;object-fit:cover;object-position:top left;width:100%}
+.pill{position:absolute;left:50%;bottom:clamp(20px,3vw,36px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;border-radius:999px;background:var(--pill);box-shadow:0 10px 24px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.14) inset}
+.pill .dot{width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.pill .bars{display:flex;align-items:center;gap:3px;height:24px}
+.pill .bars span{width:3.5px;border-radius:2px;background:#fff;height:30%;animation:talk 1.1s ease-in-out infinite}
+.pill .stop{width:10px;height:10px;border-radius:2px;background:#fff;opacity:.85;margin-left:4px}
+.pill .say{color:#fff;font-size:14px;font-weight:500;margin-left:6px;white-space:nowrap}
+@keyframes talk{0%,100%{height:22%}50%{height:var(--h,80%)}}
+@media(prefers-reduced-motion:reduce){.pill .bars span{animation:none;height:var(--h,60%)}.btn{transition:none}}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.step{background:var(--paper);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.step .art{height:110px;border-radius:12px;background:#fff;display:grid;place-items:center;padding:12px;border:1px solid var(--line)}
+.step p{color:var(--soft)}
+.mini{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:var(--pill)}
+.mini .dot{width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.mini b{display:block;width:3px;border-radius:2px;background:#fff}
+.before{font-size:13px;color:var(--soft);text-decoration:line-through;text-decoration-color:var(--coral);line-height:1.4}
+.after{font-size:14px;font-weight:600;line-height:1.4;margin-top:6px}
+/* features */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.feature:nth-of-type(even) .shot{order:-1}
+.feature ul{margin:14px 0 0;padding-left:20px;color:var(--soft)}
+.feature li{margin-top:6px}
+.feature p{color:var(--soft);margin-top:12px}
+.shot{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(31,27,22,.35);background:var(--paper)}
+.shot img{aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%}
+/* install */
+.install{background:var(--paper)}
+.install .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,5vw,72px);margin-top:8px}
+.install aside{display:flex;flex-direction:column;gap:16px;align-self:start;position:sticky;top:96px}
+.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;font-size:15px;color:var(--soft)}
+.note strong{color:var(--ink)}
+ol.howto{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.howto>li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 20px 20px 68px;position:relative}
+ol.howto>li::before{content:counter(s);position:absolute;left:20px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;font:700 16px/32px "Inter Tight",sans-serif;text-align:center}
+ol.howto h3{font-size:18px}
+ol.howto p{color:var(--soft);margin-top:6px;font-size:15px}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--paper);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere;color:var(--ink)}
+/* shortcuts */
+.table{overflow-x:auto;margin-top:28px;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+/* privacy */
+.privacy{background:var(--ink);color:#fff}
+.privacy .lead{color:#D9D2C8}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:32px}
+.fact{border:1px solid #3A332C;border-radius:14px;padding:20px}
+.fact h3{font-size:18px}
+.fact p{color:#CFC7BC;margin-top:8px;font-size:15px}
+/* faq */
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--coral);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);margin-top:10px;max-width:70ch}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,5vw,72px)}
+/* closing */
+.closing{background:var(--coral);color:#fff;text-align:left}
+.closing .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer{background:var(--paper);font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px}
+@media(max-width:860px){.hero .top,.install .grid,.faq{grid-template-columns:minmax(0,1fr)}.install aside{position:static}.steps{grid-template-columns:minmax(0,1fr)}.feature{grid-template-columns:minmax(0,1fr)}.feature:nth-of-type(even) .shot{order:0}}
+@media(max-width:600px){.links{display:none}.pill .say{display:none}th,td{padding:10px 12px}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="images/icon.png" alt="">Murmur</a>
+    <div class="links">
+      <a href="#how">How it works</a><a href="#features">Features</a><a href="#install">Install</a><a href="#shortcuts">Shortcuts</a><a href="#faq">FAQ</a>
+    </div>
+    <a class="btn dark js-download" href="#install">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Talk to any app on your Mac, and Murmur types it</h1>
+        <p class="lead">Hold a key, say what you mean, let go. Murmur turns your voice into clean text and pastes it where your cursor is, in Mail, Slack, Notes, your code editor or anywhere else.</p>
+      </div>
+      <div class="cta">
+        <div class="row">
+          <a class="btn light js-download" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
+          <a class="btn ghost" href="#install">Install guide</a>
+        </div>
+        <p class="req">Free. macOS 26 or later, Apple silicon.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="window">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <img src="images/home.jpg" alt="Murmur's Home screen: words dictated, speaking speed, streak, and today's dictations with the app each one went to" width="1600" height="1384">
+      </div>
+      <div class="pill" role="img" aria-label="The Murmur pill while listening">
+        <span class="dot"></span><span class="bars" id="bars"></span><span class="stop"></span><span class="say">Listening</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>Three steps, no window to switch to</h2>
+    <p class="lead" style="margin-top:14px">Murmur sits in your menu bar and as a small pill at the bottom of your screen. You never leave the app you're typing in.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="art"><span><span class="kbd">⌥</span> + <span class="kbd">Space</span></span></div>
+        <h3>Hold your shortcut</h3>
+        <p>Click into any text box and hold <span class="kbd">⌥ Space</span>, or tap it once to keep listening hands-free. You can pick any shortcut you like.</p>
+      </div>
+      <div class="step">
+        <div class="art"><div class="mini" aria-hidden="true"><span class="dot"></span><b style="height:8px"></b><b style="height:16px"></b><b style="height:22px"></b><b style="height:12px"></b><b style="height:18px"></b><b style="height:9px"></b><b style="height:14px"></b></div></div>
+        <h3>Say it naturally</h3>
+        <p>Talk the way you speak. Ums, false starts and "no wait, I mean" corrections are fine. The pill shows that Murmur is listening.</p>
+      </div>
+      <div class="step">
+        <div class="art"><div><p class="before">um so can you send me the uh report by Friday, no sorry, by Thursday morning</p><p class="after">Can you send me the report by Thursday morning?</p></div></div>
+        <h3>Let go, and it's typed</h3>
+        <p>Murmur transcribes, tidies the text and pastes it in place. Fillers are gone, punctuation is fixed and your own words stay.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features" style="padding-top:0">
+  <div class="wrap">
+    <h2 style="margin-bottom:20px">What's inside</h2>
+
+    <div class="feature">
+      <div>
+        <h3>Every dictation, saved and searchable</h3>
+        <p>Home shows today's dictations and your full history, grouped by day, with the app each one went into.</p>
+        <ul><li>Hover to copy, paste again, or see what you actually said before cleanup.</li><li>Words dictated, speaking speed and your daily streak.</li><li>Search everything you've said.</li></ul>
+      </div>
+      <div class="shot"><img src="images/home.jpg" alt="Home screen with stats and today's dictations" loading="lazy" width="1600" height="1384"></div>
+    </div>
+
+    <div class="feature">
+      <div>
+        <h3>A tone for each app</h3>
+        <p>Choose how Murmur cleans up your words: Clean, Formal, Casual or Bullet points. Set a default, then give apps their own, like Formal for Mail and Casual for Slack.</p>
+        <ul><li>Cleanup runs on your Mac with Apple Intelligence.</li><li>Without Apple Intelligence, Murmur still removes fillers and fixes punctuation.</li></ul>
+      </div>
+      <div class="shot"><img src="images/style.jpg" alt="Style screen with cleanup styles and a style for each app" loading="lazy" width="1600" height="1384"></div>
+    </div>
+
+    <div class="feature">
+      <div>
+        <h3>Snippets for things you say often</h3>
+        <p>Say a short cue like "sign off" on its own and Murmur pastes the full text: your email signature, an address, a scheduling link.</p>
+        <p>The Dictionary teaches Murmur names and terms it should always spell your way.</p>
+      </div>
+      <div class="shot"><img src="images/snippets.jpg" alt="Snippets screen with a saved snippet" loading="lazy" width="1600" height="1384"></div>
+    </div>
+
+    <div class="feature">
+      <div>
+        <h3>Any shortcut you want, checked for clashes</h3>
+        <p>Record any key combination. Before saving, Murmur checks your Mac's own shortcuts, common app shortcuts and the menus of your open apps, and tells you if something already uses it.</p>
+        <ul><li>Or double-press a key: 🌐 Globe, right ⌘, right ⌥ or ⌃.</li><li>Hold the second press to talk, let go to finish.</li></ul>
+      </div>
+      <div class="shot"><img src="images/settings-general.jpg" alt="Settings with the shortcut recorder and double-press option" loading="lazy" width="1600" height="1079"></div>
+    </div>
+
+    <div class="feature">
+      <div>
+        <h3>Choose your speech engine</h3>
+        <p>Murmur uses OpenAI's open-source Whisper, running on your Mac. Pick a model by speed and accuracy, from tiny to turbo, or use Apple Speech, which is built into macOS and needs nothing extra.</p>
+      </div>
+      <div class="shot"><img src="images/settings.jpg" alt="Speech engine settings with Whisper models and Apple Speech" loading="lazy" width="1600" height="1079"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band install" id="install">
+  <div class="wrap">
+    <h2>Install Murmur</h2>
+    <p class="lead" style="margin:14px 0 32px">It takes about two minutes. Murmur is downloaded from GitHub, not the App Store, because App Store apps aren't allowed to type into other apps.</p>
+    <div class="grid">
+      <aside>
+        <a class="btn dark js-download" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download from GitHub</a>
+        <div class="note"><strong>You'll need</strong><br>A Mac with Apple silicon (M1 or later) running macOS 26 or later. Apple Intelligence is optional and improves cleanup.</div>
+        <div class="note"><strong>Why does macOS ask before opening it?</strong><br>Murmur is a free app from an independent developer. Until it's notarized by Apple, macOS asks you to confirm the first time you open it. Step 3 shows how.</div>
+      </aside>
+      <ol class="howto">
+        <li><h3>Download the latest release</h3><p>On the GitHub releases page, under <strong>Assets</strong>, click <span class="path">Murmur.dmg</span> (or <span class="path">Murmur.zip</span>).</p></li>
+        <li><h3>Move it to Applications</h3><p>Open the .dmg and drag Murmur onto the Applications folder. If you got the .zip, double-click it and drag Murmur.app into Applications.</p></li>
+        <li><h3>Open it the first time</h3><p>Double-click Murmur in Applications. If macOS says it can't verify the app, click <strong>Done</strong>, then go to System Settings → Privacy &amp; Security, scroll down and click <strong>Open Anyway</strong> next to Murmur. You only do this once.</p></li>
+        <li><h3>Allow the microphone</h3><p>Click <strong>Allow</strong> when Murmur asks to use the microphone. It only listens while you hold your shortcut or the pill shows it's recording.</p></li>
+        <li><h3>Turn on Accessibility</h3><p>This lets Murmur paste text where your cursor is. Go to System Settings → Privacy &amp; Security → Accessibility and switch Murmur on. If it's not in the list, click <strong>+</strong> and choose Murmur from Applications.</p></li>
+        <li><h3>Get Whisper, or use Apple Speech</h3><p>In Murmur's Settings → Speech engine, click <strong>Install OpenAI Whisper</strong> for the most accurate offline transcription. It downloads once, about 0.5 to 1.5 GB depending on the model. Or pick Apple Speech to start right away.</p></li>
+        <li><h3>Try it</h3><p>Click into any text box, hold <span class="kbd">⌥ Space</span>, say a sentence and let go.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="shortcuts">
+  <div class="wrap">
+    <h2>Shortcuts</h2>
+    <p class="lead" style="margin-top:14px">⌥ Space is the default. Change it in Settings → General.</p>
+    <div class="table">
+      <table>
+        <thead><tr><th>Do this</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><span class="kbd">⌥ Space</span> hold</td><td>Push to talk: Murmur listens while you hold, and types when you let go.</td></tr>
+          <tr><td><span class="kbd">⌥ Space</span> tap</td><td>Hands-free: starts listening. Tap again to stop and type.</td></tr>
+          <tr><td>Double-press a key</td><td>Optional. Turn it on for 🌐, right ⌘, right ⌥ or ⌃ in Settings.</td></tr>
+          <tr><td><span class="kbd">Esc</span></td><td>Cancels the current dictation. Nothing is typed.</td></tr>
+          <tr><td>Click the pill</td><td>Starts or stops dictation, for when your hands are on the mouse.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band privacy" id="privacy">
+  <div class="wrap">
+    <h2>Your voice stays on your Mac</h2>
+    <p class="lead" style="margin-top:14px">Murmur has no account, no server and no tracking.</p>
+    <div class="facts">
+      <div class="fact"><h3>Transcribed locally</h3><p>Whisper and Apple Speech run on your Mac. Audio is never uploaded and isn't saved after it's transcribed.</p></div>
+      <div class="fact"><h3>Cleaned up locally</h3><p>Cleanup uses Apple Intelligence's on-device model, or simple built-in rules.</p></div>
+      <div class="fact"><h3>History you control</h3><p>Dictations are stored only on your Mac. Choose how long to keep them, export them or delete them all in Settings → Data.</p></div>
+      <div class="fact"><h3>Online once, for setup</h3><p>The internet is only used to download Whisper and its model the first time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <div><h2>Questions</h2><p class="lead" style="margin-top:14px">Something else? Open an issue on GitHub.</p></div>
+    <div>
+      <details><summary>Murmur doesn't paste. What do I do?</summary><p>Accessibility is probably off. Go to System Settings → Privacy &amp; Security → Accessibility and switch Murmur on. If it's already on, remove it with −, add it again with +, and reopen Murmur. Your text is also on the clipboard, so ⌘V works in the meantime.</p></details>
+      <details><summary>Does it work without Apple Intelligence?</summary><p>Yes. Transcription doesn't need it. Without it, Murmur's cleanup removes filler words, repeated words and fixes capitals and punctuation, but it won't rewrite for tone or resolve "no wait, I mean" corrections.</p></details>
+      <details><summary>Which languages can I speak?</summary><p>Whisper understands about 100 languages. Pick yours in Settings → General → Language, or let Murmur detect it.</p></details>
+      <details><summary>Which Whisper model should I pick?</summary><p>Small is the best balance on Apple silicon: about a second for a sentence. Tiny and Base are faster but miss more words. Turbo is the most accurate and slower on long dictations.</p></details>
+      <details><summary>Will my shortcut break other apps?</summary><p>No. When you choose a shortcut, Murmur checks your Mac's keyboard shortcuts, common app shortcuts, other apps' global shortcuts and the menus of your open apps, and won't save one that's taken.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>Quit Murmur from the menu bar and drag it from Applications to the Trash. To remove your history and Whisper too, delete the folder <span class="path">~/Library/Application Support/Murmur</span>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap">
+    <h2>Stop typing everything</h2>
+    <a class="btn light js-download" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download Murmur</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Murmur for Mac. Free.</span>
+    <span><a class="js-repo" href="#install">GitHub</a> · <a class="js-issues" href="#faq">Report a problem</a></span>
+  </div>
+</footer>
+
+<script>
+{
+  // Set this to your GitHub repository once it exists, e.g. "https://github.com/yourname/murmur".
+  const REPO = "https://github.com/Naymen21/murmur";
+  if (REPO) {
+    for (const a of document.querySelectorAll(".js-download")) a.href = REPO + "/releases/latest";
+    for (const a of document.querySelectorAll(".js-repo")) a.href = REPO;
+    for (const a of document.querySelectorAll(".js-issues")) a.href = REPO + "/issues";
+  }
+  const heights = [40, 70, 95, 60, 85, 50, 75, 100, 55, 80, 45, 65, 90, 50];
+  const bars = document.getElementById("bars");
+  bars.innerHTML = heights.map((h, i) => `<span style="--h:${h}%;animation-delay:${(i * 0.09).toFixed(2)}s"></span>`).join("");
+}
+</script>
+</body>
+</html>

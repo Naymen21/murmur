@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+Murmur.app/
+dist/
+.DS_Store
+*.p12
+*.pem
+guide/
