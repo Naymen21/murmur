@@ -270,11 +270,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <div class="note"><strong>What's different from the Mac</strong><br>The Windows version is new and kept small: dictation, the pill and cleanup by built-in rules. It has no history window yet, and settings are in a text file you open from the tray icon.</div>
       </aside>
       <ol class="howto">
-        <li><h3>Download and unzip</h3><p>Download <span class="path">Murmur-Windows.zip</span>, right-click it and choose <strong>Extract All</strong>. Put the folder anywhere you like, for example in Documents.</p></li>
-        <li><h3>Open it the first time</h3><p>Double-click <span class="path">murmur.exe</span>. If Windows says it protected your PC, click <strong>More info</strong>, then <strong>Run anyway</strong>. Murmur isn't code-signed yet, so you only do this once.</p></li>
+        <li><h3>Run the installer</h3><p>Open <span class="path">MurmurSetup.exe</span> from your Downloads. If Windows says it protected your PC, click <strong>More info</strong>, then <strong>Run anyway</strong>. Murmur isn't code-signed yet, so you only see this once.</p></li>
+        <li><h3>Click Install</h3><p>No admin password needed. Leave <strong>Start Murmur when I sign in</strong> ticked so it's always ready. Murmur opens when the installer finishes: look for the coral icon near the clock.</p></li>
         <li><h3>Let it get the speech model</h3><p>The first time, Murmur downloads Whisper's speech model, about 190 MB. A small bar at the bottom of the screen shows the progress.</p></li>
         <li><h3>Try it</h3><p>Click into any text box, hold <span class="kbd">Ctrl Shift Space</span>, say a sentence and let go. If nothing is heard, check Settings → Privacy &amp; security → Microphone and turn on <strong>Let desktop apps access your microphone</strong>.</p></li>
-        <li><h3>Start it with Windows (optional)</h3><p>Press <span class="kbd">Win R</span>, type <span class="path">shell:startup</span> and put a shortcut to murmur.exe in the folder that opens.</p></li>
       </ol>
     </div>
   </div>
@@ -321,8 +320,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <details><summary>Which languages can I speak?</summary><p>Whisper understands about 100 languages. Pick yours in Settings → General → Language, or let Murmur detect it.</p></details>
       <details><summary>Which Whisper model should I pick?</summary><p>Small is the best balance on Apple silicon: about a second for a sentence. Tiny and Base are faster but miss more words. Turbo is the most accurate and slower on long dictations.</p></details>
       <details><summary>Will my shortcut break other apps?</summary><p>No. When you choose a shortcut, Murmur checks your Mac's keyboard shortcuts, common app shortcuts, other apps' global shortcuts and the menus of your open apps, and won't save one that's taken.</p></details>
-      <details><summary>How do I use it on Windows?</summary><p>Download <span class="path">Murmur-Windows.zip</span>, unzip it and run murmur.exe. Hold <span class="kbd">Ctrl Shift Space</span> to talk. Right-click the coral icon near the clock to turn cleanup on or off, move the pill, change settings or quit. <a href="#windows">Full steps</a>.</p></details>
-      <details><summary>How do I uninstall it?</summary><p>Quit Murmur from the menu bar and drag it from Applications to the Trash. To remove your history and Whisper too, delete the folder <span class="path">~/Library/Application Support/Murmur</span>. On Windows, quit Murmur from its tray icon, delete its folder, then delete <span class="path">%APPDATA%\Murmur</span> and <span class="path">%LOCALAPPDATA%\Murmur</span>.</p></details>
+      <details><summary>How do I use it on Windows?</summary><p>Download <span class="path">MurmurSetup.exe</span>, run it and click Install. Hold <span class="kbd">Ctrl Shift Space</span> to talk. Right-click the coral icon near the clock to turn cleanup on or off, move the pill, change settings or quit. <a href="#windows">Full steps</a>.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>Quit Murmur from the menu bar and drag it from Applications to the Trash. To remove your history and Whisper too, delete the folder <span class="path">~/Library/Application Support/Murmur</span>. On Windows, go to Settings → Apps, find Murmur and click <strong>Uninstall</strong>. To remove your settings too, delete <span class="path">%APPDATA%\Murmur</span>.</p></details>
     </div>
   </div>
 </section>
@@ -347,7 +346,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   const REPO = "https://github.com/Naymen21/murmur";
   if (REPO) {
     for (const a of document.querySelectorAll(".js-download")) a.href = REPO + "/releases/latest";
-    for (const a of document.querySelectorAll(".js-download-win")) a.href = REPO + "/releases/latest/download/Murmur-Windows.zip";
+    for (const a of document.querySelectorAll(".js-download-win")) a.href = REPO + "/releases/latest/download/MurmurSetup.exe";
     for (const a of document.querySelectorAll(".js-repo")) a.href = REPO;
     for (const a of document.querySelectorAll(".js-issues")) a.href = REPO + "/issues";
   }
