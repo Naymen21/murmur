@@ -19,26 +19,51 @@ enum Snapshot {
         store.snippets = [Snippet(cue: "sign off", text: "Thanks,\nSam", uses: 12)]
         store.appStyles = ["Slack": "Casual", "Mail": "Formal"]
         let actions = AppActions(startDictation: {}, pasteAgain: { _ in }, openAccessibility: {}, installWhisper: {})
-        let shots: [(AnyView, String)] = [
-            (AnyView(MainView(store: store, actions: actions, section: .home)), "home"),
-            (AnyView(MainView(store: store, actions: actions, section: .style)), "style"),
-            (AnyView(MainView(store: store, actions: actions, section: .snippets)), "snippets"),
-            (AnyView(SettingsSheet(store: store, actions: actions, page: .constant(.engine), close: {})), "settings"),
-            (AnyView(SettingsSheet(store: { store.doubleTapKey = .rightOption; return store }(), actions: actions, page: .constant(.general), close: {})), "settings-general"),
-            (AnyView(PillView(model: { let m = HUDModel(); m.phase = .listening; m.levels = (0..<18).map { _ in Float.random(in: 0.1...0.9) }; return m }()).padding(20).background(Color.gray)), "pill"),
+        // Each screen at its real size: the main window is 1040×720, the Settings sheet 860×580.
+        let main = CGSize(width: 1040, height: 720), sheet = CGSize(width: 860, height: 580)
+        func win(_ v: some View) -> AnyView {
+            AnyView(ZStack(alignment: .topLeading) { v; TrafficLights().padding(.leading, 14).padding(.top, 9) })
+        }
+        let shots: [(AnyView, String, CGSize)] = [
+            (win(MainView(store: store, actions: actions, section: .home)), "home", main),
+            (win(MainView(store: store, actions: actions, section: .style)), "style", main),
+            (win(MainView(store: store, actions: actions, section: .snippets)), "snippets", main),
+            (AnyView(SettingsSheet(store: store, actions: actions, page: .constant(.engine), close: {})), "settings", sheet),
+            (AnyView(SettingsSheet(store: { store.doubleTapKey = .rightOption; return store }(), actions: actions, page: .constant(.general), close: {})), "settings-general", sheet),
+            (AnyView(PillView(model: { let m = HUDModel(); m.phase = .listening; m.levels = (0..<18).map { _ in Float.random(in: 0.1...0.9) }; return m }()).padding(20).background(Color.gray)), "pill", CGSize(width: 460, height: 110)),
         ]
-        for (root, name) in shots {
-            let view = NSHostingView(rootView: root)
+        let scale: CGFloat = 3
+        for (root, name, size) in shots {
+            let view = NSHostingView(rootView: root.frame(width: size.width, height: size.height))
+            view.sizingOptions = []
             if !name.hasPrefix("pill") { view.appearance = NSAppearance(named: .aqua) }
-            let w = NSWindow(contentRect: NSRect(x: -3000, y: 0, width: 1040, height: 900), styleMask: [.borderless], backing: .buffered, defer: false)
+            let w = NSWindow(contentRect: NSRect(origin: CGPoint(x: -4000, y: 0), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
             w.contentView = view
             w.orderFrontRegardless()
             view.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.6))
-            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+            // Draw at 3× so text stays sharp on retina screens and when the site scales it up.
+            guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
+                                             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                             colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { continue }
+            rep.size = size
             view.cacheDisplay(in: view.bounds, to: rep)
             try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
             w.orderOut(nil)
+        }
+    }
+}
+
+/// The red, yellow and green window buttons, for screenshots.
+private struct TrafficLights: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach([0xFF5F57, 0xFEBC2E, 0x28C840], id: \.self) { c in
+                Circle()
+                    .fill(Color(red: Double(c >> 16 & 0xFF) / 255, green: Double(c >> 8 & 0xFF) / 255, blue: Double(c & 0xFF) / 255))
+                    .overlay(Circle().strokeBorder(.black.opacity(0.12), lineWidth: 0.5))
+                    .frame(width: 12, height: 12)
+            }
         }
     }
 }

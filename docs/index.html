@@ -57,9 +57,7 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .hero .req{font-size:14px;opacity:.9}
 .stage{position:relative;margin-top:clamp(36px,5vw,60px);padding-bottom:clamp(70px,8vw,110px)}
 .window{border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 30px 60px -20px rgba(80,20,0,.45),0 0 0 1px rgba(0,0,0,.08)}
-.window .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--paper);border-bottom:1px solid var(--line)}
-.window .bar i{width:11px;height:11px;border-radius:50%;background:#E5DED3}
-.window img{aspect-ratio:16/9.6;object-fit:cover;object-position:top left;width:100%}
+.window img{width:100%;height:auto}
 .pill{position:absolute;left:50%;bottom:clamp(20px,3vw,36px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;border-radius:999px;background:var(--pill);box-shadow:0 10px 24px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.14) inset}
 .pill .dot{width:10px;height:10px;border-radius:50%;background:var(--coral)}
 .pill .bars{display:flex;align-items:center;gap:3px;height:24px}
@@ -80,12 +78,13 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .after{font-size:14px;font-weight:600;line-height:1.4;margin-top:6px}
 /* features */
 .feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.feature:nth-of-type(even){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 .feature:nth-of-type(even) .shot{order:-1}
 .feature ul{margin:14px 0 0;padding-left:20px;color:var(--soft)}
 .feature li{margin-top:6px}
 .feature p{color:var(--soft);margin-top:12px}
 .shot{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(31,27,22,.35);background:var(--paper)}
-.shot img{aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%}
+.shot img{width:100%;height:auto}
 /* install */
 .install{background:var(--paper)}
 .install .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,5vw,72px);margin-top:8px}
@@ -125,7 +124,7 @@ details p{color:var(--soft);margin-top:10px;max-width:70ch}
 .closing .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer{background:var(--paper);font-size:14px;color:var(--soft)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px}
-@media(max-width:860px){.hero .top,.install .grid,.faq{grid-template-columns:minmax(0,1fr)}.install aside{position:static}.steps{grid-template-columns:minmax(0,1fr)}.feature{grid-template-columns:minmax(0,1fr)}.feature:nth-of-type(even) .shot{order:0}}
+@media(max-width:860px){.hero .top,.install .grid,.faq{grid-template-columns:minmax(0,1fr)}.install aside{position:static}.steps{grid-template-columns:minmax(0,1fr)}.feature,.feature:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.feature:nth-of-type(even) .shot{order:0}}
 @media(max-width:600px){.links{display:none}.pill .say{display:none}th,td{padding:10px 12px}}
 </style>
 </head>
@@ -158,8 +157,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     </div>
     <div class="stage">
       <div class="window">
-        <div class="bar"><i></i><i></i><i></i></div>
-        <img src="images/home.jpg" alt="Murmur's Home screen: words dictated, speaking speed, streak, and today's dictations with the app each one went to" width="1600" height="1384">
+        <img src="images/home.png" alt="Murmur's Home screen: words dictated, speaking speed, streak, and today's dictations with the app each one went to" width="3120" height="2160">
       </div>
       <div class="pill" role="img" aria-label="The Murmur pill while listening">
         <span class="dot"></span><span class="bars" id="bars"></span><span class="stop"></span><span class="say">Listening</span>
@@ -202,7 +200,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <p>Home shows today's dictations and your full history, grouped by day, with the app each one went into.</p>
         <ul><li>Hover to copy, paste again, or see what you actually said before cleanup.</li><li>Words dictated, speaking speed and your daily streak.</li><li>Search everything you've said.</li></ul>
       </div>
-      <div class="shot"><img src="images/home.jpg" alt="Home screen with stats and today's dictations" loading="lazy" width="1600" height="1384"></div>
+      <div class="shot"><img src="images/home.png" alt="Home screen with stats and today's dictations" loading="lazy" width="3120" height="2160"></div>
     </div>
 
     <div class="feature">
@@ -211,7 +209,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <p>Choose how Murmur cleans up your words: Clean, Formal, Casual or Bullet points. Set a default, then give apps their own, like Formal for Mail and Casual for Slack.</p>
         <ul><li>Cleanup runs on your Mac with Apple Intelligence.</li><li>Without Apple Intelligence, Murmur still removes fillers and fixes punctuation.</li></ul>
       </div>
-      <div class="shot"><img src="images/style.jpg" alt="Style screen with cleanup styles and a style for each app" loading="lazy" width="1600" height="1384"></div>
+      <div class="shot"><img src="images/style.png" alt="Style screen with cleanup styles and a style for each app" loading="lazy" width="3120" height="2160"></div>
     </div>
 
     <div class="feature">
@@ -220,7 +218,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <p>Say a short cue like "sign off" on its own and Murmur pastes the full text: your email signature, an address, a scheduling link.</p>
         <p>The Dictionary teaches Murmur names and terms it should always spell your way.</p>
       </div>
-      <div class="shot"><img src="images/snippets.jpg" alt="Snippets screen with a saved snippet" loading="lazy" width="1600" height="1384"></div>
+      <div class="shot"><img src="images/snippets.png" alt="Snippets screen with a saved snippet" loading="lazy" width="3120" height="2160"></div>
     </div>
 
     <div class="feature">
@@ -229,7 +227,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <p>Record any key combination. Before saving, Murmur checks your Mac's own shortcuts, common app shortcuts and the menus of your open apps, and tells you if something already uses it.</p>
         <ul><li>Or double-press a key: 🌐 Globe, right ⌘, right ⌥ or ⌃.</li><li>Hold the second press to talk, let go to finish.</li></ul>
       </div>
-      <div class="shot"><img src="images/settings-general.jpg" alt="Settings with the shortcut recorder and double-press option" loading="lazy" width="1600" height="1079"></div>
+      <div class="shot"><img src="images/settings-general.png" alt="Settings with the shortcut recorder and double-press option" loading="lazy" width="2580" height="1740"></div>
     </div>
 
     <div class="feature">
@@ -237,7 +235,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <h3>Choose your speech engine</h3>
         <p>Murmur uses OpenAI's open-source Whisper, running on your Mac. Pick a model by speed and accuracy, from tiny to turbo, or use Apple Speech, which is built into macOS and needs nothing extra.</p>
       </div>
-      <div class="shot"><img src="images/settings.jpg" alt="Speech engine settings with Whisper models and Apple Speech" loading="lazy" width="1600" height="1079"></div>
+      <div class="shot"><img src="images/settings.png" alt="Speech engine settings with Whisper models and Apple Speech" loading="lazy" width="2580" height="1740"></div>
     </div>
   </div>
 </section>
@@ -320,7 +318,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <footer>
   <div class="wrap">
-    <span>Murmur for Mac. Free.</span>
+    <span>Murmur for Mac. Free and open source (MIT).</span>
     <span><a class="js-repo" href="#install">GitHub</a> · <a class="js-issues" href="#faq">Report a problem</a></span>
   </div>
 </footer>

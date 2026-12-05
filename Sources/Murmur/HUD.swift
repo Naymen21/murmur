@@ -29,6 +29,29 @@ final class HUDModel: ObservableObject {
     func resetLevels() { levels = Array(repeating: 0, count: 18) }
 }
 
+/// A soft wave that runs through the pill's bars while Murmur transcribes and cleans up.
+struct ThinkingWave: View {
+    var body: some View {
+        TimelineView(.animation) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 8) {
+                Circle().fill(Theme.pink).frame(width: 8, height: 8)
+                    .opacity(0.55 + 0.45 * (0.5 + 0.5 * sin(t * 5)))
+                HStack(alignment: .center, spacing: 2) {
+                    ForEach(0..<18, id: \.self) { i in
+                        let phase = sin(t * 7 - Double(i) * 0.42)
+                        Capsule().fill(.white.opacity(0.55 + 0.45 * (0.5 + 0.5 * phase)))
+                            .frame(width: 2.5, height: 4 + 9 * (0.5 + 0.5 * phase))
+                    }
+                }
+                .frame(height: 18)
+                Image(systemName: "stop.fill").font(.system(size: 9)).foregroundStyle(.white.opacity(0.25))
+            }
+        }
+        .accessibilityLabel("Transcribing")
+    }
+}
+
 /// The floating pill: a small handle when idle, a live meter while recording, and status after.
 struct PillView: View {
     @ObservedObject var model: HUDModel
@@ -70,7 +93,11 @@ struct PillView: View {
                 .frame(height: 18)
                 .animation(.linear(duration: 0.08), value: model.levels)
                 Image(systemName: "stop.fill").font(.system(size: 9)).foregroundStyle(.white.opacity(0.8))
-            case .transcribing, .cleaning, .working:
+            case .transcribing, .cleaning:
+                // The same bars you just saw while talking, now rippling: no spinner, no changing
+                // labels and no change in size, so finishing feels like one continuous motion.
+                ThinkingWave()
+            case .working:
                 ProgressView().controlSize(.mini).tint(.white)
                 Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
             case .done(let m):
@@ -91,12 +118,8 @@ struct PillView: View {
     }
 
     private var label: String {
-        switch model.phase {
-        case .transcribing: return "Transcribing…"
-        case .cleaning: return "Cleaning up…"
-        case .working(let m): return m
-        default: return ""
-        }
+        if case .working(let m) = model.phase { return m }
+        return ""
     }
 }
 

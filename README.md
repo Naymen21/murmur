@@ -70,3 +70,7 @@ builds get a new signature every time, so macOS forgot Murmur after each rebuild
   ```
 
   Each person grants Accessibility once. Updates signed with the same Developer ID keep it.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

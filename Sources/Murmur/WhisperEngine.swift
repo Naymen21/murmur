@@ -76,7 +76,11 @@ final class WhisperEngine {
             throw WhisperError.failed(fatal)
         }
         loadedModel = model
+        device = first["device"] as? String ?? "cpu"
     }
+
+    /// Where Whisper runs: "mps" (the Mac's GPU) or "cpu".
+    private(set) var device = "cpu"
 
     func transcribe(samples: [Float], language: String?, prompt: String?) async throws -> String {
         guard process?.isRunning == true else { throw WhisperError.failed("Whisper stopped unexpectedly.") }

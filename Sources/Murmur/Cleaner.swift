@@ -35,12 +35,68 @@ enum Cleaner {
         return false
     }
 
-    static func clean(_ raw: String, style: CleanupStyle, vocabulary: [String]) async -> String {
+    /// Starts loading the on-device model while you're still talking, so cleanup is quick when you stop.
+    /// The warmed session is used by the next `clean` call with the same style and vocabulary.
+    static func prewarm(style: CleanupStyle, vocabulary: [String]) {
+        guard aiAvailable else { return }
+        let session = LanguageModelSession(instructions: instructions(style: style, vocabulary: vocabulary))
+        session.prewarm()
+        warm = (key(style, vocabulary), session)
+    }
+
+    nonisolated(unsafe) private static var warm: (key: String, session: LanguageModelSession)?
+    private static func key(_ style: CleanupStyle, _ vocabulary: [String]) -> String {
+        style.rawValue + "|" + vocabulary.joined(separator: ",")
+    }
+
+    private static let correctionCues = [
+        " um", " uh", " erm", " er ", " ah ", " hmm", "you know", "i mean", "no wait", "wait,", "wait.", "actually",
+        "sorry", "scratch that", "no no", " like,", "or rather", "rephrase", "i meant", "let me", "make that",
+    ]
+
+    /// True when the AI could improve the text. Already-punctuated speech with no fillers, corrections
+    /// or repeated words gets the instant rule-based finish instead, which reads the same.
+    static func needsAI(_ raw: String, style: CleanupStyle) -> Bool {
+        guard style == .clean else { return true }
+        let lower = " " + raw.lowercased() + " "
+        if correctionCues.contains(where: { lower.contains($0) }) { return true }
+        if raw.range(of: #"(?i)\b(\w+)\s+\1\b"#, options: .regularExpression) != nil { return true }
+        return raw.split(separator: " ").count > 60
+    }
+
+    static func clean(_ raw: String, style: CleanupStyle, vocabulary: [String], punctuated: Bool = false) async -> String {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return text }
         let basic = ruleBased(text)
         guard aiAvailable else { return basic }
+        if punctuated && !needsAI(text, style: style) { warm = nil; return basic }
 
+        do {
+            let session: LanguageModelSession
+            if let w = warm, w.key == key(style, vocabulary) {
+                session = w.session
+            } else {
+                session = LanguageModelSession(instructions: instructions(style: style, vocabulary: vocabulary))
+            }
+            warm = nil
+            let response = try await session.respond(
+                to: "Transcript:\n<<<\n\(text)\n>>>",
+                options: GenerationOptions(temperature: 0.2)
+            )
+            let cleaned = strip(response.content)
+            // Guard against the model rambling or answering instead of editing.
+            let ratio = Double(cleaned.count) / Double(max(text.count, 1))
+            if cleaned.isEmpty || ratio > 1.6 || (ratio < 0.35 && text.count > 40) || !keepsSpeakersWords(raw: text, cleaned: cleaned) {
+                return basic
+            }
+            return style == .bullets ? cleaned : finishSentence(cleaned)
+        } catch {
+            NSLog("Murmur: AI cleanup failed, using basic cleanup: \(error)")
+            return basic
+        }
+    }
+
+    private static func instructions(style: CleanupStyle, vocabulary: [String]) -> String {
         var instructions = """
         You are a dictation cleanup tool. You receive a raw speech-to-text transcript and return \
         the same message, cleaned up. Rules:
@@ -72,23 +128,7 @@ enum Cleaner {
             instructions += "\nSpell these names/terms exactly like this: \(vocabulary.joined(separator: ", "))."
         }
 
-        do {
-            let session = LanguageModelSession(instructions: instructions)
-            let response = try await session.respond(
-                to: "Transcript:\n<<<\n\(text)\n>>>",
-                options: GenerationOptions(temperature: 0.2)
-            )
-            let cleaned = strip(response.content)
-            // Guard against the model rambling or answering instead of editing.
-            let ratio = Double(cleaned.count) / Double(max(text.count, 1))
-            if cleaned.isEmpty || ratio > 1.6 || (ratio < 0.35 && text.count > 40) || !keepsSpeakersWords(raw: text, cleaned: cleaned) {
-                return basic
-            }
-            return style == .bullets ? cleaned : finishSentence(cleaned)
-        } catch {
-            NSLog("Murmur: AI cleanup failed, using basic cleanup: \(error)")
-            return basic
-        }
+        return instructions
     }
 
     /// True if the cleaned text is still mostly the speaker's own words, not an answer or a rewrite.

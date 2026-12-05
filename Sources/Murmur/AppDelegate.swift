@@ -232,6 +232,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             $0.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : $0.localizedName
         } ?? lastExternalApp
         hud.show(.listening)
+        // Load the cleanup model while you talk, so it's ready the moment you stop.
+        if store.cleanupEnabled { Cleaner.prewarm(style: store.style(for: targetApp), vocabulary: store.vocabulary) }
         setIcon("record.circle.fill")
         if store.playSounds { NSSound(named: "Tink")?.play() }
         HotKeyCenter.shared.register(id: cancelHotKeyID, keyCode: UInt32(kVK_Escape), modifiers: 0) { [weak self] pressed in
@@ -288,7 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     output = raw
                     if store.cleanupEnabled {
                         hud.show(.cleaning)
-                        output = await Cleaner.clean(raw, style: style, vocabulary: store.vocabulary)
+                        output = await Cleaner.clean(raw, style: style, vocabulary: store.vocabulary, punctuated: engine.isWhisper)
                     }
                     output = store.applyReplacements(output)
                 }

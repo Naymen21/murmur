@@ -20,11 +20,20 @@ enum SelfTest {
             let engine = WhisperEngine()
             var t = Date()
             try await engine.load(model: model)
-            print("LOAD:    \(String(format: "%.1f", Date().timeIntervalSince(t)))s (\(model))")
-            t = Date()
-            let raw = try await engine.transcribe(samples: samples, language: "en", prompt: nil)
-            print("WHISPER: \(String(format: "%.1f", Date().timeIntervalSince(t)))s -> \(raw)")
-            print("CLEANED: \(await Cleaner.clean(raw, style: .clean, vocabulary: []))")
+            print("LOAD:    \(String(format: "%.1f", Date().timeIntervalSince(t)))s (\(model) on \(engine.device))")
+            var raw = ""
+            for run in 1...3 {
+                t = Date()
+                raw = try await engine.transcribe(samples: samples, language: "en", prompt: nil)
+                print("WHISPER run \(run): \(String(format: "%.2f", Date().timeIntervalSince(t)))s (\(String(format: "%.1f", Double(samples.count) / 16000))s of audio)")
+            }
+            print("TEXT:    \(raw)")
+            for run in 1...2 {
+                t = Date()
+                if run == 2 { Cleaner.prewarm(style: .clean, vocabulary: []); try? await Task.sleep(for: .seconds(1)) }
+                let cleaned = await Cleaner.clean(raw, style: .clean, vocabulary: [], punctuated: true)
+                print("CLEANUP run \(run)\(run == 2 ? " (prewarmed)" : ""): \(String(format: "%.2f", Date().timeIntervalSince(t)))s -> \(cleaned)")
+            }
             engine.shutdown()
         } catch {
             print("ERROR: \(error.localizedDescription)")
