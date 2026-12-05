@@ -11,7 +11,8 @@ if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--test-clean" 
     let sem = DispatchSemaphore(value: 0)
     // --test-clean "text" [Clean|Formal|Casual|Bullet points]: cleans it as if Whisper had transcribed it.
     let style = CommandLine.arguments.count >= 4 ? CleanupStyle(rawValue: CommandLine.arguments[3]) ?? .clean : .clean
-    Task { print(await Cleaner.clean(CommandLine.arguments[2], style: style, vocabulary: [], punctuated: true)); sem.signal() }
+    let vocab = CommandLine.arguments.count >= 5 ? CommandLine.arguments[4].split(separator: ",").map(String.init) : []
+    Task { print(await Cleaner.clean(CommandLine.arguments[2], style: style, vocabulary: vocab, punctuated: true)); sem.signal() }
     sem.wait()
     exit(0)
 }

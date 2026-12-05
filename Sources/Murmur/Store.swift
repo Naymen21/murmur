@@ -51,7 +51,12 @@ final class Store: ObservableObject {
     /// When true (snapshot mode), nothing is written to disk.
     nonisolated(unsafe) static var ephemeral = false
 
-    private let defaults = UserDefaults.standard
+    /// In test and screenshot runs, settings go to a throwaway place so sample data never reaches your real settings.
+    private let defaults: UserDefaults = {
+        guard Store.ephemeral, let d = UserDefaults(suiteName: "local.murmur.test") else { return .standard }
+        d.removePersistentDomain(forName: "local.murmur.test")
+        return d
+    }()
     private let dir = WhisperEngine.supportDir
 
     @Published var history: [Transcript] = [] { didSet { save(history, "history.json") } }
