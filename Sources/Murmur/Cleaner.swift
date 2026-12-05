@@ -75,7 +75,8 @@ enum Cleaner {
     }
 
     static func clean(_ raw: String, style: CleanupStyle, vocabulary: [String], punctuated: Bool = false) async -> String {
-        let text = removeFillers(raw.trimmingCharacters(in: .whitespacesAndNewlines))
+        // Fillers and changed times/dates go by rule; a changed idea gets its own small AI step.
+        let text = await IdeaChange.resolve(removeFillers(raw.trimmingCharacters(in: .whitespacesAndNewlines)))
         guard !text.isEmpty else { return text }
         let basic = ruleBased(text)
         guard aiAvailable else { return basic }
@@ -198,8 +199,8 @@ enum Cleaner {
         guard !rawSet.isEmpty else { return true }
         let kept = Double(rawSet.intersection(outSet).count) / Double(rawSet.count)
         let invented = Double(outWords.filter { !Set(rawWords).contains($0) }.count) / Double(outWords.count)
-        // Unless the speaker changed their mind, polishing should keep nearly every real word.
-        return kept >= (allowDrops ? 0.0 : 0.75) && invented <= 0.3
+        // Polishing keeps nearly every real word; a correction may drop the old detail, but never most of the message.
+        return kept >= (allowDrops ? 0.6 : 0.75) && invented <= 0.3
     }
 
     /// Removes chatty wrappers the model sometimes adds ("Sure, here's the cleaned text:", "Let me know if…").
