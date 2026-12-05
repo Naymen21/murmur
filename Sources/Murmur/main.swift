@@ -9,9 +9,30 @@ if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--test" {
 
 if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--test-clean" {
     let sem = DispatchSemaphore(value: 0)
-    Task { print(await Cleaner.clean(CommandLine.arguments[2], style: .clean, vocabulary: [])); sem.signal() }
+    // --test-clean "text" [Clean|Formal|Casual|Bullet points]: cleans it as if Whisper had transcribed it.
+    let style = CommandLine.arguments.count >= 4 ? CleanupStyle(rawValue: CommandLine.arguments[3]) ?? .clean : .clean
+    Task { print(await Cleaner.clean(CommandLine.arguments[2], style: style, vocabulary: [], punctuated: true)); sem.signal() }
     sem.wait()
     exit(0)
+}
+
+if CommandLine.arguments.count >= 2, CommandLine.arguments[1] == "--test-webmail" {
+    let cases: [(String, String?)] = [
+        ("Inbox (3) - sam@gmail.com - Gmail", "Gmail"),
+        ("Re: Budget - sam@gmail.com - Gmail - Google Chrome", "Gmail"),
+        ("Mail - Sam Lee - Outlook", "Outlook"),
+        ("Inbox | Proton Mail", "Proton Mail"),
+        ("How to use Gmail filters - YouTube", nil),
+        ("Outlook vs Gmail: which is better? - The Verge", nil),
+        ("Apple", nil),
+    ]
+    var failed = 0
+    for (title, expected) in cases {
+        let got = WebApp.site(fromTitle: title)
+        if got != expected { failed += 1; print("FAIL \(title) -> \(got ?? "nil")") }
+    }
+    print(failed == 0 ? "all \(cases.count) webmail cases pass" : "\(failed) failed")
+    exit(failed == 0 ? 0 : 1)
 }
 
 if CommandLine.arguments.count >= 2, CommandLine.arguments[1] == "--test-strip" {

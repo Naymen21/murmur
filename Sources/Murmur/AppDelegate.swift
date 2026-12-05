@@ -136,15 +136,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Whisper holds about 1.3 GB of memory while loaded. After a few idle minutes it's closed,
     /// and the next dictation loads it again in the background while you talk.
-    private var unloadWork: DispatchWorkItem?
+    private var unloadTimer: DispatchSourceTimer?
     private func scheduleWhisperUnload(after delay: TimeInterval = 300) {
-        unloadWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            guard let self, self.state == .idle, self.whisperLoad == nil, self.whisper.loadedModel != nil else { return }
-            self.whisper.shutdown()
+        unloadTimer?.cancel()
+        let delay = ProcessInfo.processInfo.environment["MURMUR_UNLOAD_SECONDS"].flatMap(TimeInterval.init) ?? delay
+        // A strict timer: macOS otherwise stretches background timers, and Whisper stayed loaded far longer.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
+        timer.schedule(deadline: .now() + delay, leeway: .seconds(5))
+        timer.setEventHandler { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.unloadTimer?.cancel()
+                self.unloadTimer = nil
+                guard self.state == .idle, self.whisperLoad == nil, self.whisper.loadedModel != nil else { return }
+                NSLog("Murmur: closing Whisper after \(Int(delay)) idle seconds")
+                self.whisper.shutdown()
+            }
         }
-        unloadWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+        timer.resume()
+        unloadTimer = timer
+        NSLog("Murmur: Whisper will close after \(Int(delay)) idle seconds")
     }
 
     /// Loads a Whisper model once; concurrent callers share the same load.
@@ -246,9 +257,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         state = .preparing
         stopRequestedWhilePreparing = false
         targetApp = NSWorkspace.shared.frontmostApplication.flatMap {
-            $0.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : $0.localizedName
+            $0.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : WebApp.name(for: $0)
         } ?? lastExternalApp
-        unloadWork?.cancel()
+        unloadTimer?.cancel(); unloadTimer = nil
         hud.show(.listening)
         // Load the cleanup model while you talk, so it's ready the moment you stop.
         if store.cleanupEnabled { Cleaner.prewarm(style: store.style(for: targetApp), vocabulary: store.vocabulary) }

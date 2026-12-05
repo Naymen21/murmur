@@ -137,6 +137,11 @@ final class Store: ObservableObject {
 
     func style(for app: String) -> CleanupStyle {
         if let raw = appStyles[app], let s = CleanupStyle(rawValue: raw) { return s }
+        // Email apps and sites (Mail, Gmail in a browser…) default to Formal; the Mail app's choice applies to them all.
+        if WebApp.mailApps.contains(app) {
+            if app != "Mail", let raw = appStyles["Mail"], let s = CleanupStyle(rawValue: raw) { return s }
+            return .formal
+        }
         return defaultStyle
     }
 
