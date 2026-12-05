@@ -54,6 +54,15 @@ cargo build --release
 .\target\release\murmur.exe
 ```
 
+**Windows installer:** [installer/murmur.iss](installer/murmur.iss) builds `MurmurSetup.exe` with [Inno Setup 6](https://jrsoftware.org/isinfo.php). It installs for the current user without asking for admin rights, adds a Start menu shortcut and an optional "start when I sign in", and opens Murmur at the end. Uninstalling from Settings → Apps also removes the speech model.
+
+```powershell
+cargo build --release
+iscc /DAppVersion=1.1.0 installer\murmur.iss    # -> installer\Output\MurmurSetup.exe
+```
+
+CI builds the installer, installs it silently, checks that Murmur starts and keeps running, then uninstalls it.
+
 **Linux (Debian/Ubuntu):**
 
 ```bash

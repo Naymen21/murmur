@@ -7,3 +7,4 @@ dist/
 *.pem
 guide/
 murmur-cross/target/
+murmur-cross/installer/Output/

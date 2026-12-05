@@ -38,10 +38,52 @@ jobs:
         run: echo "LIBCLANG_PATH=C:\\Program Files\\LLVM\\bin" >> "$GITHUB_ENV"
       - run: cargo test --release
       - run: cargo build --release
+
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp "/DAppVersion=$version" installer\murmur.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+          Get-Item installer\Output\MurmurSetup.exe | Format-Table Name, Length
+
+      - name: Test the installer, launch Murmur, uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process installer\Output\MurmurSetup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=startup' -Wait
+          $app = "$env:LOCALAPPDATA\Programs\Murmur"
+          if (-not (Test-Path "$app\murmur.exe")) { throw "murmur.exe wasn't installed" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Murmur.lnk")) { throw "no Start menu shortcut" }
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Murmur | Out-Null
+          Write-Host "Installed to $app"
+
+          # First run on Windows: it should start, create its settings and keep running.
+          $p = Start-Process "$app\murmur.exe" -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { throw "Murmur quit right after starting (exit code $($p.ExitCode))" }
+          $mem = [math]::Round((Get-Process -Id $p.Id).WorkingSet64 / 1MB)
+          Write-Host "Murmur is running (pid $($p.Id), $mem MB)"
+          if (-not (Test-Path "$env:APPDATA\Murmur\settings.json")) { throw "no settings.json" }
+          $log = "$env:APPDATA\Murmur\murmur.log"
+          if (Test-Path $log) { Write-Host "murmur.log:"; Get-Content $log }
+
+          # Uninstall; it should close Murmur and remove everything it installed.
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path "$app\murmur.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$app\murmur.exe") { throw "uninstall left murmur.exe behind" }
+          if (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Murmur -ErrorAction SilentlyContinue) { throw "uninstall left the sign-in entry" }
+          if (Get-Process murmur -ErrorAction SilentlyContinue) { throw "Murmur still running after uninstall" }
+          Write-Host "Uninstalled cleanly"
+
       - uses: actions/upload-artifact@v4
         with:
           name: murmur-${{ runner.os }}
           path: |
             murmur-cross/target/release/murmur.exe
             murmur-cross/target/release/murmur
+            murmur-cross/installer/Output/MurmurSetup.exe
           if-no-files-found: ignore
