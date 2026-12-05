@@ -1,15 +1,23 @@
 //! Rule-based cleanup of a raw Whisper transcript: no model, runs in microseconds.
 //!
-//! - removes filler words (um, uh, "you know,", "I mean,")
+//! The rules match the Mac app's rule-based cleanup (Sources/Murmur/Cleaner.swift):
+//!
+//! - removes filler words (um, uh, "you know,", "I mean,", "basically", "literally", "like" as a filler)
+//!   and tag questions (", right?")
+//! - keeps only the final time, day or date ("around 6, or no wait, 7" -> "around 7")
 //! - resolves spoken self-corrections ("by Friday, no sorry, by Thursday" -> "by Thursday",
-//!   "Let's order pizza. No wait, let's get tacos." -> "Let's get tacos.", "... scratch that")
+//!   "Let's order pizza. No wait, let's get tacos." -> "Let's get tacos.") and changes of mind
+//!   ("... on second thought, ...", "... scratch that", "I changed my mind")
 //! - removes stuttered repeats ("the the")
 //! - fixes capitalization and ends the text with "." or "?" (questions are detected by their first word)
 //! - spells dictionary terms exactly as you wrote them
 
+use regex::Regex;
+use std::sync::OnceLock;
+
 /// Cleans up a transcript. `vocabulary` holds names and terms to spell exactly as given.
 pub fn clean(raw: &str, vocabulary: &[String]) -> String {
-    let text = strip_annotations(raw);
+    let text = remove_filler_phrases(&strip_annotations(raw));
     let mut toks = tokenize(&text);
     if toks.is_empty() {
         return String::new();
@@ -26,6 +34,71 @@ pub fn clean(raw: &str, vocabulary: &[String]) -> String {
 /// Minimal tidy-up used when cleanup is turned off: annotations removed, spacing fixed.
 pub fn minimal(raw: &str) -> String {
     join(&tokenize(&strip_annotations(raw)))
+}
+
+/// Regex rules, compiled once.
+struct Rules {
+    fillers: Vec<(Regex, &'static str)>,
+    change: Regex,
+    tag: Regex,
+}
+
+fn rules() -> &'static Rules {
+    static RULES: OnceLock<Rules> = OnceLock::new();
+    RULES.get_or_init(|| {
+        let fillers = [
+            (r"(?i)(^|[.!?]\s+)(?:so,?\s+)?like,\s*", "${1}"), // "Like, at 3." / "So like, I..." starting a sentence
+            (r"(?i),\s*so\s+like,\s*", ", "),                    // "...Sarah, so like, I..."
+            (r"(?i),\s*like,\s*", " "),                           // "we should, like, move..."
+            (r"(?i)\b(maybe|around|about|at|for|in)\s+like\s+", "${1} "), // "around like 6:30" -> "around 6:30"
+            (r"(?i)\b(?:you know|i mean),\s*", ""),
+            (r"(?i)\b(?:basically|literally),?\s+", ""),
+            (r"\s{2,}", " "),
+        ]
+        .into_iter()
+        .map(|(p, t)| (Regex::new(p).expect("filler rule"), t))
+        .collect();
+
+        // A changed time, day or date: "at 7 or no wait 8" -> "at 8", "Monday, actually Tuesday" -> "Tuesday".
+        let day = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day";
+        let month = r"(?:jan(?:uary)?|feb(?:ruary)?|march|april|may|june|july|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+        // Whisper writes small numbers as words ("around six"), so those count too.
+        let time = r"(?:\d{1,2}(?::\d{2})?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s?[ap]\.?m\.?)?(?:\s?o'clock)?|noon|midnight";
+        let value = r"(?:DAY|MONTH\s+\d{1,2}(?:st|nd|rd|th)?|\d{1,2}(?:st|nd|rd|th)|TIME)"
+            .replace("DAY", day)
+            .replace("MONTH", month)
+            .replace("TIME", time);
+        let cue = r"(?:no|wait|actually|sorry|make (?:it|that)|i mean|let'?s say)";
+        let then = r"(?:(?:let'?s|we could|we can|can we)\s+(?:do|say|go with|make it)\s+|how about\s+|make it\s+)?";
+        let change = r"(?i)\b(?:maybe\s+)?VALUE[,?.]?\s+(?:or\s+)?CUE(?:[,.]?\s+CUE)*[,.]?\s+THEN(?:the\s+)?(?:maybe\s+)?(VALUE)\b"
+            .replace("VALUE", &value)
+            .replace("CUE", cue)
+            .replace("THEN", then);
+
+        Rules {
+            fillers,
+            change: Regex::new(&change).expect("change rule"),
+            // Tag questions: "...on Friday, right?" -> "...on Friday." ("Is that right?" has no comma, so it stays.)
+            tag: Regex::new(r"(?i),\s*(?:right|you know|okay|ok|yeah)\?").expect("tag rule"),
+        }
+    })
+}
+
+/// Filler phrases, changed times/dates and tag questions, removed on the raw text.
+fn remove_filler_phrases(input: &str) -> String {
+    let r = rules();
+    let mut s = input.to_string();
+    for (re, with) in &r.fillers {
+        s = re.replace_all(&s, *with).into_owned();
+    }
+    s = r.change.replace_all(&s, "${1}").into_owned();
+    while let Some(m) = r.tag.find(&s) {
+        let before = &s[..m.start()];
+        let sentence = before.rsplit(['.', '!', '?', '\n']).next().unwrap_or(before);
+        let end = if is_question(sentence) { "?" } else { "." };
+        s.replace_range(m.range(), end);
+    }
+    s.trim().to_string()
 }
 
 #[derive(Clone, Debug)]
@@ -149,7 +222,13 @@ fn remove_fillers(toks: &mut Vec<Tok>) {
 
 /// Cues that replace what came just before them with what follows.
 const REPLACE_CUES: &[&[&str]] = &[
+    &["sorry", "i", "meant"],
     &["sorry", "i", "mean"],
+    &["actually", "nah"],
+    &["actually", "wait"],
+    &["or", "actually"],
+    &["or", "no", "wait"],
+    &["or", "wait"],
     &["no", "wait"],
     &["wait", "no"],
     &["no", "sorry"],
@@ -161,11 +240,32 @@ const REPLACE_CUES: &[&[&str]] = &[
     &["i", "meant"],
 ];
 
-/// Cues that delete the sentence before them.
-const DELETE_CUES: &[&[&str]] = &[&["scratch", "that"], &["delete", "that"], &["forget", "that"], &["never", "mind"]];
+/// Cues that mean "throw away what I just said": the sentence (or clause) before them is dropped.
+/// Longer phrases come first.
+const DELETE_CUES: &[&[&str]] = &[
+    &["actually", "you", "know", "what"],
+    &["forget", "what", "i", "said"],
+    &["i", "have", "changed", "my", "mind"],
+    &["i've", "changed", "my", "mind"],
+    &["i", "changed", "my", "mind"],
+    &["changed", "my", "mind"],
+    &["let", "me", "rephrase", "that"],
+    &["let", "me", "rephrase"],
+    &["let", "me", "start", "over"],
+    &["on", "second", "thoughts"],
+    &["on", "second", "thought"],
+    &["scratch", "that"],
+    &["delete", "that"],
+    &["strike", "that"],
+    &["ignore", "that"],
+    &["forget", "that"],
+    &["forget", "it"],
+    &["never", "mind"],
+    &["nevermind"],
+];
 
 /// Words left over right after a cue ("no wait, actually, I mean ...").
-const LEFTOVERS: &[&str] = &["no", "wait", "sorry", "actually", "um", "uh"];
+const LEFTOVERS: &[&str] = &["no", "nah", "wait", "sorry", "actually", "instead", "okay", "ok", "oh", "um", "uh"];
 
 /// Short words that only start a correction with a capital because Whisper began a new sentence.
 const COMMON: &[&str] = &[
@@ -222,12 +322,11 @@ fn apply_one_correction(toks: &mut Vec<Tok>) -> bool {
             sentence_start(toks, i)
         };
 
-        if is_delete {
+        let corr_end = (j..toks.len()).find(|&k| toks[k].ends_sentence()).map_or(toks.len(), |k| k + 1);
+        if is_delete && j < corr_end {
             toks.drain(region_start..j);
             return true;
         }
-
-        let corr_end = (j..toks.len()).find(|&k| toks[k].ends_sentence()).map_or(toks.len(), |k| k + 1);
         if j >= corr_end {
             // Nothing after the cue: just drop the cue words.
             for k in (i..j).rev() {
@@ -238,10 +337,12 @@ fn apply_one_correction(toks: &mut Vec<Tok>) -> bool {
         let mut correction: Vec<Tok> = toks[j..corr_end].to_vec();
         let target = correction[0].word();
         let found = (region_start..i).rev().find(|&k| toks[k].word() == target);
-        // Replace from the matching word ("by Friday" -> "by Thursday"), or else the last word ("Monday" -> "Tuesday").
+        // Replace from the matching word ("by Friday" -> "by Thursday"). Otherwise a short correction
+        // replaces the last word ("Monday" -> "Tuesday") and a longer one replaces the whole idea.
         let cut = match found {
             Some(p) => p,
-            None => i - 1,
+            None if correction.len() <= 3 => i - 1,
+            None => region_start,
         };
         let rest: Vec<Tok> = toks[corr_end..].to_vec();
         toks.truncate(cut);
@@ -414,6 +515,42 @@ mod tests {
         );
         assert_eq!(c("Send it to John, no wait, Mary."), "Send it to Mary.");
         assert_eq!(c("Buy milk. Scratch that. Buy eggs."), "Buy eggs.");
+        assert_eq!(c("Buy milk. Never mind."), "Buy milk.");
+        assert_eq!(c("Let's do pizza, or actually tacos."), "Let's do tacos.");
+        assert_eq!(
+            c("Book a table at the Italian place. On second thought, let's go to the sushi bar."),
+            "Let's go to the sushi bar."
+        );
+        assert_eq!(
+            c("Make the background blue. Actually no, leave it and change the font to serif."),
+            "Leave it and change the font to serif."
+        );
+        assert_eq!(c("We should hire a contractor. I changed my mind, we'll do it ourselves."), "We'll do it ourselves.");
+    }
+
+    #[test]
+    fn changed_times_and_dates() {
+        assert_eq!(c("I'll be there around 6 or no wait 7."), "I'll be there around 7.");
+        assert_eq!(c("Let's meet on the 15th? Or no, actually let's do the 20th."), "Let's meet on the 20th.");
+        assert_eq!(c("See you Monday, actually Tuesday."), "See you Tuesday.");
+        assert_eq!(c("Call me at 3pm, no, make it 4pm."), "Call me at 4pm.");
+        assert_eq!(c("I'll be there around six, or no wait, seven, right?"), "I'll be there around seven.");
+        assert_eq!(c("Lunch at noon, no wait, one o'clock."), "Lunch at one o'clock.");
+        assert_eq!(c("Send it to John, or no wait, Mary."), "Send it to Mary.");
+    }
+
+    #[test]
+    fn mac_fillers() {
+        assert_eq!(
+            c("So like, the doc is basically done, you know? I just need to like add the charts."),
+            "The doc is done. I just need to like add the charts."
+        );
+        assert_eq!(c("We're meeting around like 6:30"), "We're meeting around 6:30.");
+        assert_eq!(c("Let's do it Friday, right?"), "Let's do it Friday.");
+        assert_eq!(c("Can you do Friday, right?"), "Can you do Friday?");
+        assert_eq!(c("Is that right?"), "Is that right?");
+        assert_eq!(c("It's literally finished"), "It's finished.");
+        assert_eq!(c("I like it"), "I like it.");
     }
 
     #[test]

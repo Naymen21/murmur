@@ -1652,13 +1652,14 @@ dependencies = [
 
 [[package]]
 name = "murmur"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "arboard",
  "cpal",
  "dirs 5.0.1",
  "enigo",
  "global-hotkey",
+ "regex",
  "serde",
  "serde_json",
  "softbuffer",

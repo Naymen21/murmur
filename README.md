@@ -4,6 +4,8 @@ A local voice dictation app for the Mac menu bar. Everything runs on this Mac: n
 
 **[Download the latest release](https://github.com/Naymen21/murmur/releases/latest)** · **[Website and install guide](https://naymen21.github.io/murmur/)**
 
+**Windows and Linux:** see [murmur-cross/](murmur-cross/) for the lightweight Rust version (same cleanup rules, version 1.0).
+
 Needs macOS 26 or later on Apple silicon. The first time you open it, macOS asks you to confirm in
 System Settings → Privacy & Security → **Open Anyway**, because the app isn't notarized yet.
 
