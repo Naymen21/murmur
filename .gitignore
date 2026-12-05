@@ -6,3 +6,4 @@ dist/
 *.p12
 *.pem
 guide/
+murmur-cross/target/

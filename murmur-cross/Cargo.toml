@@ -1,0 +1,46 @@
+[package]
+name = "murmur"
+version = "0.1.0"
+edition = "2021"
+description = "Local voice dictation for Windows and Linux: hold a key, talk, and the text is pasted where you're typing."
+license = "MIT"
+repository = "https://github.com/Naymen21/murmur"
+
+[dependencies]
+# Window for the floating pill, drawn on the CPU (no GPU context, no web view).
+winit = "0.30"
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+# Microphone.
+cpal = "0.15"
+# Speech to text: whisper.cpp, linked statically.
+whisper-rs = "0.14"
+# Global shortcut (reports both press and release, for hold-to-talk) and the tray menu.
+global-hotkey = "0.6"
+# Paste: put the text on the clipboard, then send Ctrl+V.
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+enigo = "0.2"
+# Settings, and the one-time model download.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "5"
+ureq = "2"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+tray-icon = "0.19"
+
+[target.'cfg(not(windows))'.dependencies]
+softbuffer = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
