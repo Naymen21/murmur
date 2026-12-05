@@ -57,11 +57,13 @@ cargo build --release
 **Linux (Debian/Ubuntu):**
 
 ```bash
-sudo apt install cmake clang libasound2-dev libxdo-dev libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libwayland-dev
+sudo apt install cmake clang libclang-dev libasound2-dev libxdo-dev libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libwayland-dev
 cd murmur-cross
 cargo build --release
 ./target/release/murmur
 ```
+
+If the build fails in `whisper-rs-sys` with "attempt to compute … which would overflow", bindgen picked an LLVM without its built-in headers. Run `export BINDGEN_EXTRA_CLANG_ARGS="-I$(clang -print-resource-dir)/include"` and build again.
 
 **Tests and quick checks** (no microphone or window needed):
 

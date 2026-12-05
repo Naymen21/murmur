@@ -28,7 +28,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake clang libasound2-dev libxdo-dev libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libwayland-dev
+          sudo apt-get install -y cmake clang libclang-dev libasound2-dev libxdo-dev libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libwayland-dev
+          # The runner has several LLVM versions; make bindgen use clang's own built-in headers.
+          echo "BINDGEN_EXTRA_CLANG_ARGS=-I$(clang -print-resource-dir)/include" >> "$GITHUB_ENV"
       - name: Point bindgen at LLVM
         if: runner.os == 'Windows'
         shell: bash
