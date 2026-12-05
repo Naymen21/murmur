@@ -154,7 +154,16 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var system: some View {
         group {
-            toggle("Show the pill", "A small button at the bottom of your screen. Click it to dictate.", $store.showPill)
+            toggle("Show the pill", "A small button on your screen. Click it to dictate, or drag it to move it.", $store.showPill)
+            if store.showPill {
+                divider
+                row("Pill position", "Or drag the pill; it snaps to the nearest spot") {
+                    Picker("", selection: $store.pillPosition) {
+                        ForEach(PillPosition.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden().frame(width: 160)
+                }
+            }
             divider
             toggle("Paste into the active app", store.hasAccessibility ? "Accessibility is on" : "Needs Accessibility permission",
                    $store.autoPaste)

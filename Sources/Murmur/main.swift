@@ -88,7 +88,12 @@ if CommandLine.arguments.count >= 2, CommandLine.arguments[1] == "--test-pill" {
                 case 175: hud.model.hovering = false
                 case 185: hud.show(.error("Microphone access is off. Turn it on in System Settings."))
                 case 215: hud.hide()
-                case 230: timer.invalidate(); print("pill ok"); exit(0)
+                case 220..<236: // every position, idle then hovered
+                    let all = PillPosition.allCases
+                    let i = (t - 220) / 2
+                    if (t - 220) % 2 == 0 { hud.position = all[i % all.count]; hud.model.hovering = false } else { hud.model.hovering = true }
+                case 240: hud.position = .bottom; hud.model.hovering = false
+                case 250: timer.invalidate(); print("pill ok"); exit(0)
                 default: break
                 }
             }

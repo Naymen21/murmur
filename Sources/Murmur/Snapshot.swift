@@ -24,7 +24,7 @@ enum Snapshot {
         func win(_ v: some View) -> AnyView {
             AnyView(ZStack(alignment: .topLeading) { v; TrafficLights().padding(.leading, 14).padding(.top, 9) })
         }
-        let shots: [(AnyView, String, CGSize)] = [
+        var shots: [(AnyView, String, CGSize)] = [
             (win(MainView(store: store, actions: actions, section: .home)), "home", main),
             (win(MainView(store: store, actions: actions, section: .style)), "style", main),
             (win(MainView(store: store, actions: actions, section: .snippets)), "snippets", main),
@@ -32,6 +32,10 @@ enum Snapshot {
             (AnyView(SettingsSheet(store: { store.doubleTapKey = .rightOption; return store }(), actions: actions, page: .constant(.general), close: {})), "settings-general", sheet),
             (AnyView(PillView(model: { let m = HUDModel(); m.phase = .listening; m.levels = (0..<18).map { _ in Float.random(in: 0.1...0.9) }; return m }()).padding(20).background(Color.gray)), "pill", CGSize(width: 460, height: 110)),
         ]
+        for (p, hover) in [(PillPosition.bottom, false), (.bottom, true), (.bottomLeft, true), (.topRight, true), (.left, true)] {
+            let m = HUDModel(); m.position = p; m.hovering = hover; m.doubleTapTitle = "right ⌥"
+            shots.append((AnyView(PillView(model: m).background(Color(white: 0.55))), "pill-\(p.rawValue)\(hover ? "-hover" : "")", CGSize(width: 460, height: 110)))
+        }
         let scale: CGFloat = 3
         for (root, name, size) in shots {
             let view = NSHostingView(rootView: root.frame(width: size.width, height: size.height))

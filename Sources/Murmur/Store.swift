@@ -68,6 +68,7 @@ final class Store: ObservableObject {
     @Published var restoreClipboard: Bool { didSet { defaults.set(restoreClipboard, forKey: "restoreClipboard") } }
     @Published var playSounds: Bool { didSet { defaults.set(playSounds, forKey: "playSounds") } }
     @Published var showPill: Bool { didSet { defaults.set(showPill, forKey: "showPill") } }
+    @Published var pillPosition: PillPosition { didSet { defaults.set(pillPosition.rawValue, forKey: "pillPosition") } }
     @Published var hotKey: Shortcut { didSet { defaults.set(try? JSONEncoder().encode(hotKey), forKey: "shortcut") } }
     @Published var doubleTapKey: DoubleTapKey { didSet { defaults.set(doubleTapKey.rawValue, forKey: "doubleTapKey") } }
     @Published var retention: Retention { didSet { defaults.set(retention.rawValue, forKey: "retention"); prune() } }
@@ -93,6 +94,7 @@ final class Store: ObservableObject {
         restoreClipboard = defaults.object(forKey: "restoreClipboard") as? Bool ?? true
         playSounds = defaults.object(forKey: "playSounds") as? Bool ?? true
         showPill = defaults.object(forKey: "showPill") as? Bool ?? true
+        pillPosition = PillPosition(rawValue: defaults.string(forKey: "pillPosition") ?? "") ?? .bottom
         hotKey = Store.loadShortcut(defaults)
         doubleTapKey = DoubleTapKey(rawValue: defaults.string(forKey: "doubleTapKey") ?? "") ?? .off
         retention = Retention(rawValue: defaults.object(forKey: "retention") as? Int ?? 30) ?? .month

@@ -51,6 +51,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hud.pillEnabled = store.showPill
         hud.showIdle()
         store.$showPill.dropFirst().sink { [weak self] on in self?.hud.pillEnabled = on }.store(in: &bag)
+        hud.position = store.pillPosition
+        hud.onMoved = { [weak self] p in self?.store.pillPosition = p }
+        store.$pillPosition.dropFirst().removeDuplicates().sink { [weak self] p in self?.hud.position = p }.store(in: &bag)
         AVCaptureDevice.requestAccess(for: .audio) { _ in }
 
         // Remember which app you were in, so transcripts say where they were pasted.
@@ -131,6 +134,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Whisper holds about 1.3 GB of memory while loaded. After a few idle minutes it's closed,
+    /// and the next dictation loads it again in the background while you talk.
+    private var unloadWork: DispatchWorkItem?
+    private func scheduleWhisperUnload(after delay: TimeInterval = 300) {
+        unloadWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.state == .idle, self.whisperLoad == nil, self.whisper.loadedModel != nil else { return }
+            self.whisper.shutdown()
+        }
+        unloadWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
     /// Loads a Whisper model once; concurrent callers share the same load.
     private func ensureWhisperLoaded(_ engine: SpeechEngine) async throws {
         let model = engine.rawValue
@@ -143,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         do {
             try await task.value
             store.engineStatus = nil
+            if state == .idle { scheduleWhisperUnload() }
         } catch {
             store.engineStatus = error.localizedDescription
             throw error
@@ -231,6 +248,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         targetApp = NSWorkspace.shared.frontmostApplication.flatMap {
             $0.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : $0.localizedName
         } ?? lastExternalApp
+        unloadWork?.cancel()
         hud.show(.listening)
         // Load the cleanup model while you talk, so it's ready the moment you stop.
         if store.cleanupEnabled { Cleaner.prewarm(style: store.style(for: targetApp), vocabulary: store.vocabulary) }
@@ -325,6 +343,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyCenter.shared.unregister(id: cancelHotKeyID)
         state = .idle
         setIcon("waveform")
+        scheduleWhisperUnload()
         if let phase { flash(phase) } else { hud.hide() }
     }
 
